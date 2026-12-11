@@ -1,6 +1,5 @@
 # Care Pathway Coordinator
 
-
 A long-running, multi-agent AI system that runs a patient's diagnosis-and-treatment
 pathway over days or months, built with Google's Agent Development Kit (ADK).
 
