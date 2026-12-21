@@ -84,11 +84,22 @@ DB_KWARGS = (
     if SESSION_DB_URI.startswith("postgresql") else {}
 )
 
+# ADK rejects browser POSTs whose Origin it cannot vouch for (403 "origin not allowed").
+# Behind a hosting proxy (Render) it cannot always tell that the page and the API are the
+# same site, so we name our own addresses explicitly. Extra ones: ALLOW_ORIGINS=a,b
+ALLOWED_ORIGINS = sorted({
+    os.getenv("PUBLIC_BASE_URL", "").rstrip("/"),
+    os.getenv("RENDER_EXTERNAL_URL", "").rstrip("/"),     # set by Render automatically
+    "http://127.0.0.1:8000", "http://localhost:8000",
+    *[o.strip().rstrip("/") for o in os.getenv("ALLOW_ORIGINS", "").split(",")],
+} - {""})
+
 # ADK's FastAPI app (agent API + dev UI) backed by the same persistent database.
 app: FastAPI = get_fast_api_app(
     agents_dir=str(AGENTS_DIR),
     session_service_uri=SESSION_DB_URI,
     session_db_kwargs=DB_KWARGS or None,
+    allow_origins=ALLOWED_ORIGINS,
     web=True,
 )
 # ADK's app sends "/" to its dev UI; our role picker takes "/" instead (dev UI stays at /dev-ui/).
